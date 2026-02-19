@@ -113,6 +113,26 @@ for i in range(n):
   print()
   
   
+  
+  
+  
+  
+  #main concept for handing the loops and printing the spaces
+"""
+       if we want triangle of decreasing spaces in the beginning of the pattern we use range of (n-i-1) in space printing loop where n is the number of rows that we want and i  the variable for controlling the rows it begins with zero.
+       
+       
+       for increasing triangle of spaces we use i+1 in the range of space printing loop
+       
+       if you want to give the sapce in the last row as well than use i,n in the rnage of space printing loop
+       
+       
+       Both range(i, n) and range(n - i - 1) produce a visually aligned pyramid, so the “shape” or structure is fine.The difference is purely in the number of leading spaces: i,n print one more spaces in each row
+       
+       
+       """
+  
+  
 #                                 flip right angle trianlge
 """
     *
@@ -122,7 +142,7 @@ for i in range(n):
   """
 n=int(input("enter the row number:"))
 for i in range(n):
-  for j in range(i,n):
+  for j in range(n-i-1):
     print(" ",end=" ")
   for j in range(i+1): #even number increasing triangle
     print("*",end=" ")
@@ -150,6 +170,47 @@ for i in range(n):
     print("*",end="")
    print()
    
+   
+#                                PASCAL TRIAGLE PATTERN
+"""
+
+1
+1 1
+1 2 1
+1 3 3 1
+1 4 6 4 1
+
+"""
+
+n=int(input("Enter the row size:"))
+for i in range(n):
+      coef=1
+      for j in range(i+1):
+          print(int(coef),end=" ")
+          coef=coef*(i-j)/(j+1)
+      print()  
+   
+   
+ #                             FLoyd's triangle pattern
+
+
+"""
+1
+2 3
+4 5 6
+7 8 9 10
+11 12 13 14 15
+
+
+"""
+n = int(input("Enter the row size:"))
+coef=1
+for i in range(n):
+    for j in range(i + 1):
+        print(int(coef), end=" ")  # convert to int for cleaner output
+        coef=(coef+1)
+    print()
+
    
    
    
@@ -183,7 +244,7 @@ for i in range(n):          # row loop
 """
 n=int(input("enter the row number:"))
 for i in range(n):
-  for j in range (i,n):# triangle of spaces
+  for j in range (n-i-1):# triangle of spaces
     print(" ",end=" ")
   for j in range(2*i+1): #even number increasing triangle
     print("*",end=" ")
@@ -215,9 +276,10 @@ for i in range(n):
     *
 
 """
+#i always start from zero
 n=int(input("enter the number:"))
 for i in range(n):
-       for j in range(i+1):
+       for j in range(i):
               print("  ",end=" ")
        for j in range(2*(n-i)-1):
               print("*",end="  ")
