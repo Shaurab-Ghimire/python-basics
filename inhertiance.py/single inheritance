@@ -1,0 +1,28 @@
+#single  inheritance
+# Parent class
+class Shield:
+    team = "avengers"
+
+    @staticmethod
+    def welc():
+        print("You are welcome to the shield team.")
+
+    def __init__(self, name, rating):
+        self.name = name
+        self.rating = rating
+        print(f"The movie {self.name} is good with the rating of {self.rating}.")
+
+
+# Child class
+class Ironman(Shield): # the method  of the class shield is accessed in the class iron man
+    weapon = "Iron suit"
+
+    def __init__(self, name, rating):
+        super().__init__(name, rating) # using this syntax the functio of the class shield is used in the class ironman
+
+
+# Object creation
+a = Ironman("Ironman", 8)
+
+print(a.team)
+print(a.weapon)

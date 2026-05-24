@@ -48,48 +48,156 @@
 # booth=election(a,b)
 
 
-#to change the score if you cross the previous ones
-import random
-print("Do you wanna join me to play the game!!!!")
-def game():
- mysore=random.randint(1,1000)
- print(f"your score is {mysore}")
- with open("games.txt") as a:
-    game=a.read()
-    if (game!=""):
-        game=int(game)
-    else:
+# #to change the score if you cross the previous ones
+# import random
+# print("Do you wanna join me to play the game!!!!")
+# def game():
+#  mysore=random.randint(1,1000)
+#  print(f"your score is {mysore}")
+#  with open("games.txt") as a:
+#     game=a.read()
+#     if (game!=""):
+#         game=int(game)
+#     else:
     
-        game=0
- if mysore>game:
-     with open ("games.txt","w") as a:
-         game=a.write(str(mysore))
- return(mysore)
+#         game=0
+#  if mysore>game:
+#      with open ("games.txt","w") as a:
+#          game=a.write(str(mysore))
+#  return(mysore)
 
-game()
-# 2.write a program to play the game and update the score in the fike if it exceed the orevious high score
-n=int(input("enter the number:"))
-for i in range(n):
-  for j in range(n-i-1):#n-i-1 is used for printing the spaces in front of the stars
-    print(" ",end=" ")
-  for j in range(i+1): #even number increasing triangle
-    print("*",end=" ")
-  print()
+# game()
+# # 2.write a program to play the game and update the score in the fike if it exceed the orevious high score
+# n=int(input("enter the number:"))
+# for i in range(n):
+#   for j in range(n-i-1):#n-i-1 is used for printing the spaces in front of the stars
+#     print(" ",end=" ")
+#   for j in range(i+1): #even number increasing triangle
+#     print("*",end=" ")
+#   print()
   
   
-  #pascal triagle pattern
-n=int(input("Enter the row size:"))
+#   #pascal triagle pattern
+# n=int(input("Enter the row size:"))
+# for i in range(n):
+#       coef=1
+#       for j in range(i+1):
+#           print(int(coef),end=" ")
+#           coef=coef*(i-j)/(j+1)
+#       print()  
+# # Floyd's triangle pattern
+# n = int(input("Enter the row size:"))
+# coef=1
+# for i in range(n):
+#     for j in range(i + 1):
+#         print(int(coef), end=" ")  # convert to int for cleaner output
+#         coef=(coef+1)
+#     print()
+
+# # # cross pattern using stars
+# n=int(input("Enter an odd number:"))
+# for i in range (n):
+#     for j in range(n):
+#         if(i==j or i+j==n-1):
+#             print("*",end=" ")
+#         else:
+#             print(" ",end=" ")
+#     print()
+    
+
+# # import random
+
+# # def game():
+# #     myscore = random.randint(1, 1000)
+# #     print(f"Your score is {myscore}")
+
+# #     try:
+# #         with open("games.txt", "r") as a:
+# #             score = a.read()
+# #             if score != "":
+# #                 score = int(score)
+# #             else:
+# #                 score = 0
+# #     except FileNotFoundError:
+# #         score = 0
+
+# #     if myscore > score:
+# #         with open("games.txt", "w") as a:
+# #             a.write(str(myscore))
+
+# #     return myscore
+
+
+# # # ---- Main Program ----
+# # choice = input("Do you want to play the game? (yes/no): ")
+
+# # if choice.lower() == "yes":
+# #     game()
+# # else:
+# #     print("Okay! Game not started.")
+    
+# # #nepal flag pattern
+n=int(input("enter the height of first triangle :"))
+m=int(input("Enter the size of second triangle"))
 for i in range(n):
-      coef=1
-      for j in range(i+1):
-          print(int(coef),end=" ")
-          coef=coef*(i-j)/(j+1)
-      print()  
-# Floyd's triangle pattern
-n = int(input("Enter the row size:"))
-coef=1
-for i in range(n):
-    for j in range(i + 1):
-        print(int(coef), end=" ")  # convert to int for cleaner output
-        coef=(coef+1)
+    for j in range(i+1):
+        print("*",end=" ")
     print()
+        
+for i in range(m):
+    for j in range(i+2):
+        print("*",end=" ")
+    print()
+    
+    
+# create a file and write the user score if it exceed the previous high score
+# import random
+# result=input("do you want to play the game?:")
+# def game():
+#     currentscore=random.randint(1,10000)
+#     print(f"your current score is {currentscore}")
+#     with open("games.txt","r") as a:
+#       prevscore=a.read()
+#     if(prevscore!=" "):
+#           prevscore=int(prevscore)
+#     else:
+#       prevscore=0
+#     if(currentscore>prevscore):
+#         with open("games.txt","w") as a:
+#             prevscore=a.write(str(currentscore))
+
+# if(result.lower()=="yes"):
+#   game()
+# else:
+#  print("its okay u can play next time")
+
+import random
+
+result = input("do you want to play the game?: ")
+
+def game():
+    currentscore = random.randint(1, 10000)
+    print(f"your current score is {currentscore}")
+    
+    # Fix: handle empty file and missing file
+    try:
+        with open("games.txt", "r") as a:
+            prevscore = a.read().strip()  # remove spaces/newlines
+            if prevscore != "":
+                prevscore = int(prevscore)
+            else:
+                prevscore = 0
+    except FileNotFoundError:
+        prevscore = 0
+    
+    if currentscore > prevscore:
+        with open("games.txt", "w") as a:
+            a.write(str(currentscore))
+
+if result.lower() == "yes":
+    game()
+else:
+    print("its okay u can play next time")
+    
+    
+# file handling 
