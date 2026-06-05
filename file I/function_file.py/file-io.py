@@ -244,3 +244,20 @@ with open ("uncensored.txt") as a:
     print(content)
 with open("uncensore.txt","w")as a:
     a.write("")
+    
+    
+    
+    
+#multiple fiels accesing 
+with (
+    open("filehandling.txt", "w") as f,
+    open("filehandling1.txt", "w") as a
+):
+    f.write("Hello from first file")
+    a.write("Hello from second file")
+with (
+    open("filehandling.txt", "r") as f,
+    open("filehandling1.txt", "r") as a):
+    print(f"{f.read()}")
+    print(f"{a.read()}")
+    

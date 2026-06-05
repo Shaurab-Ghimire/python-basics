@@ -7,7 +7,7 @@ import random
 
 computer = random.choice([1,2,3])
 # your_choice = input("Enter your choice between r ,p and s: ")
-your_choice = input("\n🎮 Choose your move (r = ✊ | p = 🖐️ | s = ✌️): ")
+your_choice = input("\n🎮 Choose your move (r = ✊ | p = 🖐️ | s = ✌️): ").lower()
 
 
 games = {"r":1, "p":3, "s":2}

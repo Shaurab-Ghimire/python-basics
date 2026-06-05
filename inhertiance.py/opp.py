@@ -93,7 +93,7 @@
 #     we  use the @staticmethod inside the class because sometimes the fucntion dont need any argument to run so if we dont use the self inside the agument it will display an error but if we use the word @staticmethod we don't need to ise the self inside the function argument
             
 #                
-        
+                        
 # class tour:
 #     name="Shaurab Ghimire"
 #     location="manang & mustang"
