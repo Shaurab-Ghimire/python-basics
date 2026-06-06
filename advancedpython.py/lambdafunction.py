@@ -37,3 +37,5 @@ sum_list=(reduce(lambda x,y:x+y,list1)) #reduce return the object and can't be c
 print(f"The sum of the elements of the given list is :{sum_list}")
 pro_list=(reduce(lambda x,y:x*y,list1)) #reduce return the object and can't be converted to list
 print(f"The sum of the elements of the given list is :{pro_list}")
+
+

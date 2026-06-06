@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Sea Snake</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Space+Mono&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #020d1a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Space Mono', monospace;
+    overflow: hidden;
+  }
+
+  .ocean-bg {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, #0a2a4a 0%, #041525 50%, #020b14 100%);
+    z-index: 0;
+  }
+
+  .bubbles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(100, 210, 255, 0.08);
+    border: 1px solid rgba(100, 210, 255, 0.12);
+    animation: rise linear infinite;
+    bottom: -60px;
+  }
+
+  @keyframes rise {
+    0% { transform: translateX(0) scale(1); opacity: 0; bottom: -60px; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateX(30px) scale(1.1); opacity: 0; bottom: 110vh; }
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #7ee8ff;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    text-shadow: 0 0 30px rgba(100, 220, 255, 0.5);
+  }
+
+  .hud {
+    display: flex;
+    gap: 40px;
+    font-size: 13px;
+    color: rgba(100, 200, 255, 0.7);
+    letter-spacing: 2px;
+  }
+
+  .hud span { color: #7ee8ff; font-weight: bold; }
+
+  canvas {
+    display: block;
+    border: 1px solid rgba(100, 200, 255, 0.25);
+    border-radius: 8px;
+    box-shadow: 0 0 60px rgba(0, 120, 200, 0.2), inset 0 0 40px rgba(0, 40, 80, 0.4);
+    cursor: none;
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  button {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 10px 24px;
+    background: transparent;
+    border: 1px solid rgba(100, 200, 255, 0.4);
+    color: #7ee8ff;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  button:hover {
+    background: rgba(100, 200, 255, 0.1);
+    border-color: rgba(100, 200, 255, 0.8);
+    box-shadow: 0 0 20px rgba(100, 200, 255, 0.2);
+  }
+
+  .hint {
+    font-size: 11px;
+    color: rgba(100, 200, 255, 0.4);
+    letter-spacing: 1px;
+  }
+
+  .d-pad {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .d-row { display: flex; gap: 4px; }
+
+  .d-btn {
+    width: 52px;
+    height: 52px;
+    font-size: 20px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 600px) {
+    .d-pad { display: flex; }
+    .hint { display: none; }
+    h1 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ocean-bg"></div>
+<div class="bubbles" id="bubbles"></div>
+
+<div class="wrapper">
+  <h1>🐟 Deep Sea Snake</h1>
+  <div class="hud">
+    SCORE: <span id="score">0</span> &nbsp;&nbsp; BEST: <span id="best">0</span> &nbsp;&nbsp; LEVEL: <span id="level">1</span>
+  </div>
+  <canvas id="c" width="480" height="480"></canvas>
+  <div class="controls">
+    <button id="btnStart">START / RESTART</button>
+    <button id="btnPause">PAUSE</button>
+  </div>
+  <div class="hint">WASD or ARROW KEYS to swim</div>
+
+  <div class="d-pad">
+    <div class="d-row">
+      <button class="d-btn" data-dir="up">▲</button>
+    </div>
+    <div class="d-row">
+      <button class="d-btn" data-dir="left">◀</button>
+      <button class="d-btn" data-dir="down">▼</button>
+      <button class="d-btn" data-dir="right">▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const CELL = 24;
+const COLS = W / CELL, ROWS = H / CELL;
+
+let snake, dir, nextDir, food, specialFood, score, best, level, speed, gameLoop, paused, running, particles;
+
+const $ = id => document.getElementById(id);
+
+function initBubbles() {
+  const c = document.getElementById('bubbles');
+  c.innerHTML = '';
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const s = 4 + Math.random() * 20;
+    b.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*8}s`;
+    c.appendChild(b);
+  }
+}
+
+function rand(n) { return Math.floor(Math.random() * n); }
+
+function spawnFood() {
+  let pos;
+  do { pos = {x: rand(COLS), y: rand(ROWS)}; }
+  while (snake.some(s => s.x === pos.x && s.y === pos.y));
+  return pos;
+}
+
+function spawnSpecial() {
+  if (Math.random() < 0.3) {
+    let pos;
+    do { pos = {x: rand(COLS), y: rand(ROWS)}; }
+    while (snake.some(s => s.x === pos.x && s.y === pos.y) || (pos.x === food.x && pos.y === food.y));
+    return {...pos, timer: 120};
+  }
+  return null;
+}
+
+function startGame() {
+  snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}];
+  dir = {x: 1, y: 0};
+  nextDir = {x: 1, y: 0};
+  score = 0;
+  level = 1;
+  speed = 150;
+  paused = false;
+  running = true;
+  particles = [];
+  food = spawnFood();
+  specialFood = null;
+  $('score').textContent = score;
+  $('level').textContent = level;
+  if (gameLoop) clearInterval(gameLoop);
+  gameLoop = setInterval(tick, speed);
+}
+
+function emitParticles(x, y, color) {
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI * 2 / 8) * i + Math.random() * 0.5;
+    particles.push({
+      x: x * CELL + CELL/2, y: y * CELL + CELL/2,
+      vx: Math.cos(a) * (1 + Math.random() * 3),
+      vy: Math.sin(a) * (1 + Math.random() * 3),
+      life: 1, color
+    });
+  }
+}
+
+function tick() {
+  if (!running || paused) return;
+
+  dir = {...nextDir};
+  const head = {x: (snake[0].x + dir.x + COLS) % COLS, y: (snake[0].y + dir.y + ROWS) % ROWS};
+
+  if (snake.some(s => s.x === head.x && s.y === head.y)) {
+    gameOver();
+    return;
+  }
+
+  snake.unshift(head);
+
+  let grew = false;
+  if (head.x === food.x && head.y === food.y) {
+    score += 10 * level;
+    grew = true;
+    emitParticles(food.x, food.y, '#7ee8ff');
+    food = spawnFood();
+    if (score % 80 === 0) {
+      level++;
+      speed = Math.max(60, speed - 12);
+      clearInterval(gameLoop);
+      gameLoop = setInterval(tick, speed);
+      specialFood = spawnSpecial();
+    }
+    $('score').textContent = score;
+    $('level').textContent = level;
+  }
+
+  if (specialFood) {
+    specialFood.timer--;
+    if (head.x === specialFood.x && head.y === specialFood.y) {
+      score += 50 * level;
+      grew = true;
+      emitParticles(specialFood.x, specialFood.y, '#ffcc44');
+      specialFood = null;
+      $('score').textContent = score;
+    } else if (specialFood.timer <= 0) {
+      specialFood = null;
+    }
+  }
+
+  if (!grew) snake.pop();
+  draw();
+}
+
+function gameOver() {
+  running = false;
+  clearInterval(gameLoop);
+  best = Math.max(best || 0, score);
+  $('best').textContent = best;
+  drawGameOver();
+}
+
+function drawSeafloor() {
+  ctx.fillStyle = 'rgba(0,30,60,0.6)';
+  ctx.fillRect(0, H - CELL, W, CELL);
+  ctx.fillStyle = 'rgba(0,50,100,0.3)';
+  for (let x = 0; x < COLS; x += 3) {
+    const h = 4 + Math.sin(x * 1.3) * 3;
+    ctx.fillRect(x * CELL, H - CELL - h, CELL * 2, h + 2);
+  }
+}
+
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(0, 80, 130, 0.12)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= COLS; x++) {
+    ctx.beginPath(); ctx.moveTo(x*CELL, 0); ctx.lineTo(x*CELL, H); ctx.stroke();
+  }
+  for (let y = 0; y <= ROWS; y++) {
+    ctx.beginPath(); ctx.moveTo(0, y*CELL); ctx.lineTo(W, y*CELL); ctx.stroke();
+  }
+}
+
+function drawSnake() {
+  snake.forEach((seg, i) => {
+    const t = i / snake.length;
+    const r = Math.round(30 + (1-t)*30);
+    const g = Math.round(160 + (1-t)*60);
+    const b = Math.round(200 + (1-t)*55);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+
+    const x = seg.x * CELL, y = seg.y * CELL;
+    const pad = i === 0 ? 1 : 2 + t * 3;
+
+    ctx.beginPath();
+    ctx.roundRect(x + pad, y + pad, CELL - pad*2, CELL - pad*2, 4 - t*2);
+    ctx.fill();
+
+    if (i === 0) {
+      ctx.fillStyle = '#001a30';
+      const eyeOff = dir.x !== 0 ? [dir.x > 0 ? 14 : 4, 5] : [5, dir.y > 0 ? 14 : 4];
+      ctx.beginPath(); ctx.arc(x + eyeOff[0], y + eyeOff[1], 2.5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + eyeOff[0], y + eyeOff[1] + (dir.x !== 0 ? 9 : 0), 2.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#7ee8ff';
+      ctx.beginPath(); ctx.arc(x + eyeOff[0] - 0.5, y + eyeOff[1] - 0.5, 1, 0, Math.PI*2); ctx.fill();
+    }
+
+    if (i === snake.length - 1) {
+      ctx.fillStyle = 'rgba(50,180,220,0.15)';
+      ctx.beginPath();
+      ctx.roundRect(x + pad + 1, y + pad + 1, CELL - (pad+1)*2, CELL - (pad+1)*2, 3);
+      ctx.fill();
+    }
+  });
+}
+
+function drawFood() {
+  const cx = food.x * CELL + CELL/2, cy = food.y * CELL + CELL/2;
+  const t = Date.now() / 800;
+  const bob = Math.sin(t) * 2;
+
+  ctx.fillStyle = '#ff7060';
+  ctx.beginPath(); ctx.arc(cx, cy + bob, 7, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ff9080';
+  ctx.beginPath(); ctx.arc(cx - 2, cy + bob - 2, 3, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#330800';
+  ctx.beginPath(); ctx.arc(cx + 2, cy + bob - 1, 1.5, 0, Math.PI*2); ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(cx + 6, cy + bob);
+  ctx.lineTo(cx + 11, cy + bob - 3);
+  ctx.lineTo(cx + 11, cy + bob + 3);
+  ctx.closePath();
+  ctx.fillStyle = '#ff7060';
+  ctx.fill();
+}
+
+function drawSpecialFood() {
+  if (!specialFood) return;
+  const cx = specialFood.x * CELL + CELL/2, cy = specialFood.y * CELL + CELL/2;
+  const t = Date.now() / 400;
+  const bob = Math.sin(t) * 3;
+  const flash = specialFood.timer < 30 ? (Math.floor(Date.now() / 150) % 2 === 0) : true;
+  if (!flash) return;
+
+  ctx.fillStyle = '#ffcc44';
+  ctx.beginPath(); ctx.arc(cx, cy + bob, 9, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ffe88a';
+  ctx.beginPath(); ctx.arc(cx - 3, cy + bob - 3, 3.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#332200';
+  ctx.beginPath(); ctx.arc(cx + 2, cy + bob - 2, 1.5, 0, Math.PI*2); ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(cx + 8, cy + bob);
+  ctx.lineTo(cx + 14, cy + bob - 4);
+  ctx.lineTo(cx + 14, cy + bob + 4);
+  ctx.closePath();
+  ctx.fillStyle = '#ffcc44';
+  ctx.fill();
+
+  ctx.fillStyle = '#ffee99';
+  ctx.font = 'bold 8px Space Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText('+50', cx, cy + bob - 12);
+}
+
+function drawParticles() {
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    p.vx *= 0.92; p.vy *= 0.92;
+    p.life -= 0.04;
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3 * p.life, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  const grd = ctx.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#041830');
+  grd.addColorStop(1, '#020e1e');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  drawGrid();
+  drawSeafloor();
+  drawSnake();
+  drawFood();
+  drawSpecialFood();
+  drawParticles();
+
+  if (paused) {
+    ctx.fillStyle = 'rgba(0,20,40,0.7)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#7ee8ff';
+    ctx.font = 'bold 24px Orbitron, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('PAUSED', W/2, H/2);
+    ctx.font = '13px Space Mono, monospace';
+    ctx.fillStyle = 'rgba(100,200,255,0.6)';
+    ctx.fillText('press P or PAUSE button', W/2, H/2 + 30);
+  }
+}
+
+function drawGameOver() {
+  draw();
+  ctx.fillStyle = 'rgba(0,10,25,0.78)';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#7ee8ff';
+  ctx.font = 'bold 30px Orbitron, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GAME OVER', W/2, H/2 - 40);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '16px Space Mono, monospace';
+  ctx.fillText(`Score: ${score}`, W/2, H/2);
+  ctx.fillText(`Best: ${best}`, W/2, H/2 + 26);
+
+  ctx.fillStyle = 'rgba(100,200,255,0.5)';
+  ctx.font = '12px Space Mono, monospace';
+  ctx.fillText('Press START to play again', W/2, H/2 + 60);
+}
+
+function drawStart() {
+  ctx.clearRect(0, 0, W, H);
+  const grd = ctx.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#041830');
+  grd.addColorStop(1, '#020e1e');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+  drawGrid();
+  drawSeafloor();
+
+  ctx.fillStyle = 'rgba(0,10,25,0.5)';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#7ee8ff';
+  ctx.font = 'bold 26px Orbitron, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DEEP SEA SNAKE', W/2, H/2 - 50);
+
+  ctx.fillStyle = 'rgba(100,200,255,0.75)';
+  ctx.font = '13px Space Mono, monospace';
+  ctx.fillText('🐡  Eat the red fish to grow', W/2, H/2 - 10);
+  ctx.fillText('🐠  Golden fish = 5x points!', W/2, H/2 + 14);
+  ctx.fillText('Avoid biting your own tail', W/2, H/2 + 38);
+
+  ctx.fillStyle = '#7ee8ff';
+  ctx.font = '12px Space Mono, monospace';
+  ctx.fillText('Press START to dive in', W/2, H/2 + 70);
+}
+
+const DIRS = {
+  ArrowUp: {x:0,y:-1}, ArrowDown: {x:0,y:1}, ArrowLeft: {x:-1,y:0}, ArrowRight: {x:1,y:0},
+  w: {x:0,y:-1}, s: {x:0,y:1}, a: {x:-1,y:0}, d: {x:1,y:0},
+  W: {x:0,y:-1}, S: {x:0,y:1}, A: {x:-1,y:0}, D: {x:1,y:0},
+};
+
+document.addEventListener('keydown', e => {
+  const d = DIRS[e.key];
+  if (d) {
+    e.preventDefault();
+    if (running && !(d.x === -dir.x && d.y === 0) && !(d.y === -dir.y && d.x === 0)) nextDir = d;
+  }
+  if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+document.querySelectorAll('[data-dir]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const map = {up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0}};
+    const d = map[btn.dataset.dir];
+    if (running && !(d.x === -dir.x) && !(d.y === -dir.y)) nextDir = d;
+  });
+});
+
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
+  if (!paused) draw();
+}
+
+$('btnStart').onclick = startGame;
+$('btnPause').onclick = togglePause;
+
+score = 0; best = 0;
+initBubbles();
+drawStart();
+
+setInterval(() => {
+  if (running && !paused) return;
+  if (!running && score === 0) drawStart();
+}, 50);
+</script>
+</body>
+</html>

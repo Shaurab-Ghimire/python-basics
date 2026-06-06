@@ -34,6 +34,7 @@ if ready == "yes":
 
     while True:
 
+
         guesses += 1
 
         choice = int(input("\n🎯 Enter your guess: "))
