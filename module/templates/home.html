@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Saurav — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0d0b;
+      --surface: #161512;
+      --accent: #e8c87a;
+      --accent2: #c45a2a;
+      --text: #f0ece3;
+      --muted: #7a756b;
+      --border: #2a2721;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.25s ease;
+      opacity: 0.5;
+    }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    nav.scrolled {
+      border-color: var(--border);
+      background: rgba(14,13,11,0.92);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 7rem 3rem 5rem;
+      position: relative; z-index: 2;
+    }
+    .hero-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 10vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .hero-name span { color: var(--accent); }
+    .hero-desc {
+      margin-top: 2rem;
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 380px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.7s forwards;
+    }
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex; gap: 1rem; align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.9s forwards;
+    }
+    .btn-primary {
+      padding: 0.85rem 2rem;
+      background: var(--accent);
+      color: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover { background: #f0d48a; transform: translateY(-2px); }
+    .btn-ghost {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--text); }
+    .btn-ghost::after { content: '→'; transition: transform 0.2s; }
+    .btn-ghost:hover::after { transform: translateX(4px); }
+
+    /* Hero right - visual panel */
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-image-box {
+      position: absolute; inset: 0;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-image-box::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #1a1812 0%, #0e0d0b 100%);
+    }
+    .hero-graphic {
+      position: relative; z-index: 1;
+      width: 280px; height: 380px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      animation: fadeIn 1s 1.1s forwards;
+    }
+    .hero-graphic::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; right: -1px; bottom: -1px;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      animation: borderGlow 2s 1.5s ease forwards;
+    }
+    .hero-initial {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11rem;
+      color: var(--surface);
+      line-height: 1;
+      text-shadow: 0 0 80px rgba(232,200,122,0.12);
+    }
+    .hero-badge {
+      position: absolute;
+      bottom: -18px; right: -18px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--accent2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-align: center;
+    }
+    .hero-line-deco {
+      position: absolute;
+      bottom: 3rem; right: 3rem;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem;
+      opacity: 0;
+      animation: fadeIn 0.8s 1.4s forwards;
+    }
+    .hero-line-deco span {
+      display: block;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Scrolling ticker */
+    .ticker-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 0;
+      background: var(--surface);
+    }
+    .ticker {
+      display: flex; gap: 4rem;
+      animation: ticker 20s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-item {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 1.5rem;
+    }
+    .ticker-item::before { content: '✦'; color: var(--accent); font-size: 0.6rem; }
+
+    /* About / Skills */
+    .section { padding: 7rem 3rem; }
+    .section-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+    }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 1.1;
+      color: var(--text);
+      max-width: 600px;
+    }
+    .section-title em { font-style: italic; color: var(--accent2); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      margin-top: 4rem;
+      align-items: start;
+    }
+    .about-text {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .about-text p + p { margin-top: 1.2rem; }
+    .skills-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    .skill-chip {
+      padding: 0.9rem 1.2rem;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      transition: border-color 0.2s, background 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .skill-chip::after {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      transform: scaleY(0);
+      transition: transform 0.2s;
+    }
+    .skill-chip:hover { border-color: var(--accent2); background: rgba(232,200,122,0.04); }
+    .skill-chip:hover::after { transform: scaleY(1); }
+
+    /* Work */
+    .work-section { padding: 7rem 3rem; background: var(--surface); }
+    .projects-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5px; margin-top: 4rem; }
+    .project-card {
+      background: var(--bg);
+      padding: 2.5rem;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+      cursor: none;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(232,200,122,0.05), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .project-card:hover { border-color: var(--accent); }
+    .project-card:hover::before { opacity: 1; }
+    .project-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      transition: color 0.3s;
+    }
+    .project-card:hover .project-num { color: var(--accent); opacity: 0.4; }
+    .project-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 0.8rem;
+    }
+    .project-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      color: var(--text);
+      margin-bottom: 0.8rem;
+    }
+    .project-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+    .project-link {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      margin-top: 1.5rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .project-link:hover { color: var(--accent); }
+    .project-link::after { content: '↗'; }
+
+    /* Contact */
+    .contact-section {
+      padding: 8rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-section::before {
+      content: 'HELLO';
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22vw;
+      color: var(--surface);
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+      white-space: nowrap;
+    }
+    .contact-inner { position: relative; z-index: 1; }
+    .contact-email {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5.5rem);
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+      display: block;
+      margin: 2rem 0;
+    }
+    .contact-email:hover { color: var(--accent); }
+    .socials { display: flex; justify-content: center; gap: 2rem; margin-top: 2rem; }
+    .social-link {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .social-link:hover { color: var(--accent); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer p { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes borderGlow {
+      0%   { opacity: 0; transform: scale(1.06); }
+      100% { opacity: 0.4; transform: scale(1); }
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Nav -->
+  <nav id="navbar">
+    <div class="nav-logo">Saurav</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-tag">Full-Stack Developer &amp; Designer</p>
+      <h1 class="hero-name">SAU<br><span>RAV</span></h1>
+      <p class="hero-desc">
+        I craft elegant digital experiences — from pixel-perfect interfaces
+        to scalable back-end systems. Based in Kathmandu, working worldwide.
+      </p>
+      <div class="hero-cta">
+        <a href="#work" class="btn-primary">View Work</a>
+        <a href="#contact" class="btn-ghost">Get In Touch</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-image-box">
+        <div class="hero-graphic">
+          <span class="hero-initial">S</span>
+          <div class="hero-badge">Available<br>for hire</div>
+        </div>
+        <div class="hero-line-deco">
+          <span style="width:80px"></span>
+          <span style="width:50px"></span>
+          <span style="width:120px"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span class="ticker-item">React</span>
+      <span class="ticker-item">Node.js</span>
+      <span class="ticker-item">UI Design</span>
+      <span class="ticker-item">TypeScript</span>
+      <span class="ticker-item">MongoDB</span>
+      <span class="ticker-item">Next.js</span>
+      <span class="ticker-item">Figma</span>
+      <span class="ticker-item">PostgreSQL</span>
+      <!-- duplicate for seamless loop -->
+      <span class="ticker-item">React</span>
+      <span class="ticker-item">Node.js</span>
+      <span class="ticker-item">UI Design</span>
+      <span class="ticker-item">TypeScript</span>
+      <span class="ticker-item">MongoDB</span>
+      <span class="ticker-item">Next.js</span>
+      <span class="ticker-item">Figma</span>
+      <span class="ticker-item">PostgreSQL</span>
+    </div>
+  </div>
+
+  <!-- About -->
+  <section class="section" id="about">
+    <p class="section-label">Who I Am</p>
+    <h2 class="section-title">Turning ideas into <em>living</em> digital products</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>Hey there — I'm Saurav, a full-stack developer with 5+ years of building products
+        people actually enjoy using. I care deeply about both clean code and beautiful design,
+        because I believe the best products are born at that intersection.</p>
+        <p>I've worked with startups, agencies, and indie founders — helping them go from a rough
+        idea to something shippable, scalable, and delightful.</p>
+        <p>When I'm not coding, you'll find me exploring Kathmandu's back alleys, sketching UI
+        concepts, or obsessing over good typography.</p>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-chip">React / Next.js</div>
+        <div class="skill-chip">Node.js / Express</div>
+        <div class="skill-chip">TypeScript</div>
+        <div class="skill-chip">PostgreSQL / MongoDB</div>
+        <div class="skill-chip">UI/UX Design</div>
+        <div class="skill-chip">Figma &amp; Prototyping</div>
+        <div class="skill-chip">REST &amp; GraphQL</div>
+        <div class="skill-chip">Docker / CI/CD</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Work -->
+  <section class="work-section" id="work">
+    <p class="section-label">Selected Projects</p>
+    <h2 class="section-title">Things I've <em>built</em></h2>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-num">01</div>
+        <p class="project-tag">SaaS · Web App</p>
+        <h3 class="project-title">Taskify Dashboard</h3>
+        <p class="project-desc">A real-time project management tool with drag-and-drop boards, role-based access, and team analytics. Built with Next.js and WebSockets.</p>
+        <a href="#" class="project-link">View Project</a>
+      </div>
+      <div class="project-card">
+        <div class="project-num">02</div>
+        <p class="project-tag">E-Commerce · Design</p>
+        <h3 class="project-title">Himalayan Crafts</h3>
+        <p class="project-desc">An artisan marketplace celebrating Nepali craftsmanship. Multilingual support, custom CMS, and a Stripe-powered checkout flow.</p>
+        <a href="#" class="project-link">View Project</a>
+      </div>
+      <div class="project-card">
+        <div class="project-num">03</div>
+        <p class="project-tag">Mobile · React Native</p>
+        <h3 class="project-title">HealthTrack App</h3>
+        <p class="project-desc">A wellness companion app with habit streaks, guided meditation audio, and health metric visualizations synced across devices.</p>
+        <a href="#" class="project-link">View Project</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact-section" id="contact">
+    <div class="contact-inner">
+      <p class="section-label">Let's Collaborate</p>
+      <a href="mailto:hello@saurav.dev" class="contact-email">hello@saurav.dev</a>
+      <div class="socials">
+        <a href="#" class="social-link">GitHub</a>
+        <a href="#" class="social-link">LinkedIn</a>
+        <a href="#" class="social-link">Dribbble</a>
+        <a href="#" class="social-link">Twitter/X</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 Saurav. All rights reserved.</p>
+    <p>Designed &amp; Built with care in Kathmandu 🇳🇵</p>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Hover scale cursor
+    document.querySelectorAll('a, button, .project-card, .skill-chip').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform += ' scale(2)'; ring.style.opacity = '0.9'; });
+      el.addEventListener('mouseleave', () => { ring.style.opacity = '0.5'; });
+    });
+
+    // Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+  </script>
+</body>
+</html>

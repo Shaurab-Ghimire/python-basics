@@ -248,7 +248,7 @@ with open("uncensore.txt","w")as a:
     
     
     
-#multiple fiels accesing 
+#multiple files accesing 
 with (
     open("filehandling.txt", "w") as f,
     open("filehandling1.txt", "w") as a
