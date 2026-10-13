@@ -35,8 +35,9 @@
 # finally:
 #     print("program execution completed successfuly")
 
+#-------------------------------------------------------------------
 
-# use case of the exception raise in python programming
+"""use case of the exception raise in python programming"""
 # a = int(input("enter any number:"))
 # b = int(input("enter any number:"))
 # if b == 0:#the program gets terminated when the value of b is zero

@@ -19,6 +19,7 @@ print(l1.sort())
 # .count()
 # + = it is used to add the two tuples
 # a*3= list a ko elements lai 3 times lekhxa
+#tuple slicing
 
 a=(1,2,1,1,1,2,3,4,5,"harry","ram")
 b=(1,3,4,5,6,2)
@@ -26,6 +27,12 @@ print(a.count(1))
 print(a.index(0))
 c=a+b
 
+#tuple packing and unpacking
+tuple=("ram","001","itahari")
+name,roll,place=tuple
+print(name)
+print(roll) 
+print(place ) 
 
 
 

@@ -17,7 +17,13 @@ a={
 b=a.get("name")  
 c=a["courses"]
 d=a.pop("name")
-e=a.popitem() #pop means delete-- .poplist() removes the lastly added key values pair and store the removed key values in form of tuples
+e=a.popitem()
+a["name"]="ram" #particular key ko value change garna
+print(a)
+a["section"]="ram" #new key values assign garney
+a
+
+#pop means delete-- .poplist() removes the lastly added key values pair and store the removed key values in form of tuples
 """"
 a["name"] - this returns error if it doesnt find the given key in the dictionary
 .get returns none if it doesnt find the given key and the values of the respective key
